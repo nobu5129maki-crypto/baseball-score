@@ -18,7 +18,7 @@ import type {
   Side,
 } from "./types";
 import { stampEndTime } from "./game-time";
-import { droppedThirdAllowed, isStrikeoutResult, needsField } from "./rules";
+import { droppedThirdAllowed, isOtherOut, isStrikeoutResult, needsField } from "./rules";
 import { normalizeRunChangeAt } from "./run-change";
 import { PITCHER_ORDER, SCOREBOARD_INNINGS } from "./types";
 
@@ -188,7 +188,7 @@ export function previewAfterMoves(
 }
 
 export function needsRunnerConfirm(result: PlayResult, state: GameState): boolean {
-  if (isStrikeoutResult(result)) return false;
+  if (isStrikeoutResult(result) || isOtherOut(result)) return false;
   if (result === "homerun") return false;
   const hasRunner = state.bases.some(Boolean);
   if (hasRunner) return true;
@@ -240,6 +240,11 @@ export function proposeMoves(
     case "flyout":
     case "lineout":
     case "offensive_interference":
+    case "out_of_box":
+    case "double_touch":
+    case "thrown_bat":
+    case "bunt_strikeout":
+    case "batting_out_of_order":
       return [batterMove("out")];
     case "preceding_out":
       return [];

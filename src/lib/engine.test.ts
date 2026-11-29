@@ -37,6 +37,7 @@ import {
 } from "./engine";
 import { runChangeMessage } from "./run-change";
 import { slashFor } from "./stats";
+import { gamePitcherStats } from "./pitcher-stats";
 import { PITCHER_ORDER } from "./types";
 import type { Game, LineupSlot, Position } from "./types";
 
@@ -371,6 +372,43 @@ describe("らくスコア engine", () => {
     expect(state.bases[0]).toBeNull();
     expect(state.bases[1]?.playerId).toBe("A1");
     expect(getBatter(state).playerId).toBe("A2");
+  });
+
+  it("ボックスの外で打つと打者だけアウトで、走者は残る", () => {
+    let game = commitPlay(makeGame(), "single");
+    const before = reduceGame(game);
+    game = commitPlay(game, "out_of_box");
+    const state = reduceGame(game);
+    expect(state.outs).toBe(1);
+    expect(state.bases[0]?.playerId).toBe("A1");
+    expect(getBatter(state).playerId).toBe("A3");
+    expect(state.hits.first).toBe(1);
+    expect(state.pitchesThrown.second).toBe(before.pitchesThrown.second + 1);
+    expect(slashFor(game, "A2")?.ab).toBe(1);
+    expect(slashFor(game, "A2")?.h).toBe(0);
+    expect(needsRunnerConfirm("out_of_box", before)).toBe(false);
+    expect(proposeMoves("double_touch", before, getBatter(before))[0]).toMatchObject({
+      playerId: "A2",
+      to: "out",
+    });
+    expect(proposeMoves("thrown_bat", before, getBatter(before))).toHaveLength(1);
+    expect(proposeMoves("batting_out_of_order", before, getBatter(before))).toHaveLength(1);
+  });
+
+  it("2ストライク後のバントファウルは三振で、走者は進まない", () => {
+    let game = commitPlay(makeGame(), "single");
+    game = commitPitch(game, "strike");
+    game = commitPitch(game, "strike");
+    const before = reduceGame(game);
+    game = commitPlay(game, "bunt_strikeout");
+    const state = reduceGame(game);
+    expect(state.outs).toBe(1);
+    expect(state.bases[0]?.playerId).toBe("A1");
+    expect(getBatter(state).playerId).toBe("A3");
+    expect(state.pitchesThrown.second).toBe(before.pitchesThrown.second + 1);
+    expect(slashFor(game, "A2")?.ab).toBe(1);
+    const pitcher = gamePitcherStats(game).find((row) => row.playerId === "B1");
+    expect(pitcher?.so).toBe(1);
   });
 
   it("暴投で走者が進塁し打者は変わらない", () => {

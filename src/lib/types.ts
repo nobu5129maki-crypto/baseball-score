@@ -115,7 +115,12 @@ export type PlayResult =
   | "runner_hit"
   | "catcher_interference"
   | "offensive_interference"
-  | "preceding_out";
+  | "preceding_out"
+  | "out_of_box"
+  | "double_touch"
+  | "thrown_bat"
+  | "bunt_strikeout"
+  | "batting_out_of_order";
 
 export type RunnerMove = {
   playerId: string;

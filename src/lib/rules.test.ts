@@ -8,6 +8,8 @@ import {
   DROPPED_THIRD,
   FIELD_RESULTS,
   PLAY_RULES,
+  isOtherOut,
+  isStrikeoutResult,
   playAwardsRbi,
   playBlockedReason,
   playHitValue,
@@ -73,6 +75,17 @@ describe("PLAY_RULES", () => {
     expect(playIsAtBat("preceding_out")).toBe(false);
     expect(playHitValue("preceding_out")).toBe(0);
     expect(playAwardsRbi("preceding_out")).toBe(false);
+    expect(isOtherOut("out_of_box")).toBe(true);
+    expect(isStrikeoutResult("bunt_strikeout")).toBe(true);
+    expect(isStrikeoutResult("out_of_box")).toBe(false);
+    expect(playIsAtBat("out_of_box")).toBe(true);
+    expect(playHitValue("out_of_box")).toBe(0);
+    expect(playAwardsRbi("thrown_bat")).toBe(false);
+    const emptyCount = { outs: 0, bases: [null, null, null] as GameState["bases"] };
+    expect(playBlockedReason("bunt_strikeout", { ...emptyCount, strikes: 1 })).toMatch(/2ストライク/);
+    expect(playBlockedReason("bunt_strikeout", { ...emptyCount, strikes: 2 })).toBeNull();
+    expect(glossaryById("bx")?.plain).toContain("走者は進みません");
+    expect(glossaryById("bf")?.plain).toContain("三振");
     expect(glossaryById("rd")?.plain).toContain("安打は残ります");
     expect(glossaryById("rd")?.plain).toContain("野選");
     expect(glossaryById("rd")?.plain).toContain("次の回の先頭");
@@ -117,7 +130,7 @@ describe("PLAY_RULES", () => {
   });
 
   it("採点ルールの用語はこれのこと？に載る", () => {
-    for (const id of ["fc", "sh", "sf", "ks", "kl", "ksw", "rh", "ci", "oi", "bk", "dead", "rbi", "slg", "ops", "ab", "er", "rd"]) {
+    for (const id of ["fc", "sh", "sf", "ks", "kl", "ksw", "rh", "ci", "oi", "bk", "dead", "rbi", "slg", "ops", "ab", "er", "rd", "ot", "bx", "bf"]) {
       expect(GLOSSARY.some((term) => term.id === id)).toBe(true);
     }
   });

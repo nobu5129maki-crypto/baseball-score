@@ -15,7 +15,7 @@ export type PlayRule = {
   isAb: boolean;
   hitValue: 0 | 1 | 2 | 3 | 4;
   awardsRbi: boolean;
-  blocked?: (state: Pick<GameState, "outs" | "bases">) => string | null;
+  blocked?: (state: Pick<GameState, "outs" | "bases"> & { strikes?: number }) => string | null;
   term?: RuleTerm;
 };
 
@@ -165,6 +165,80 @@ export const PLAY_RULES: Record<PlayResult, PlayRule> = {
       return null;
     },
   },
+  out_of_box: {
+    needsField: false,
+    isAb: true,
+    hitValue: 0,
+    awardsRbi: false,
+    term: {
+      id: "bx",
+      title: "バッターボックスから足が出てアウト",
+      plain:
+        "打者が、片足または両足をバッターボックスの外の地面に着いたまま、投球を打ったときです。フェアでもファウルでもボールはデッドになり、打者はアウトです。走者は進みません。打数に入ります。三振でも安打でも失策でもありません。投げた球は1球として数えます。",
+      when: "ボックスの線の外に足が着いた状態で、バットがボールに当たったとき。「その他」から選びます。",
+      symbol: "ボ外",
+    },
+  },
+  double_touch: {
+    needsField: false,
+    isAb: true,
+    hitValue: 0,
+    awardsRbi: false,
+    term: {
+      id: "dt",
+      title: "バットがもう一度ボールに当たった",
+      plain:
+        "打ったフェアのボールに、打者がバットでもう一度触れたときです。打者はアウト、ボールはデッド、走者は進みません。打数に入ります。バットを落としただけで、転がってきたボールがバットに当たっただけならアウトにしません。ボックスの中でのバントで、ボックス内のバットに再び触れただけならファウルです。",
+      when: "フェアの打球を、打者自身がもう一度バットで打ったとき。「その他」から選びます。",
+      symbol: "二打",
+    },
+  },
+  thrown_bat: {
+    needsField: false,
+    isAb: true,
+    hitValue: 0,
+    awardsRbi: false,
+    term: {
+      id: "tw",
+      title: "投げたバットがボールに当たった",
+      plain:
+        "打者が放り投げたバットが、フェアのボールに当たったときです。打者はアウト、ボールはデッド、走者は進みません。打数に入ります。バットがファウル地域に落ちただけではアウトにしません。野手のプレーを邪魔したときは「守備妨害」です。",
+      when: "放ったバットが、フェアのボールに当たったとき。「その他」から選びます。",
+      symbol: "投バ",
+    },
+  },
+  bunt_strikeout: {
+    needsField: false,
+    isAb: true,
+    hitValue: 0,
+    awardsRbi: false,
+    blocked: (state) =>
+      state.strikes != null && state.strikes < 2
+        ? "2ストライク未満のバントファウルは、ファウルです。アウトにはしません。"
+        : null,
+    term: {
+      id: "bf",
+      title: "2ストライク後のバントファウル",
+      plain:
+        "すでに2ストライクの打者がバントし、その球がファウルになったときです。打者はアウトで、記録は三振です。奪三振も付きます。ボールはデッドなので走者は進みません。2ストライクになる前のバントファウルは、ただのファウルです。",
+      when: "2ストライクのあと、バントしたボールがファウルゾーンに入ったとき。「その他」から選びます。",
+      symbol: "バ三",
+    },
+  },
+  batting_out_of_order: {
+    needsField: false,
+    isAb: true,
+    hitValue: 0,
+    awardsRbi: false,
+    term: {
+      id: "bo",
+      title: "打順違い",
+      plain:
+        "打順を間違えたとき、アウトになるのは実際に打った人ではなく、打つべきだった人です。相手がアピールし、審判が認めたときに限ります。このボタンは、今バッターボックスにいる打者がその人のときだけ使います。打者はアウト、走者は今の塁に残ります。打数に入り、三振にはしません。間違った人のヒットをすでに押していたときは、先に戻してから記録します。",
+      when: "審判が、今の打者を打順違いでアウトにしたとき。「その他」から選びます。",
+      symbol: "順違",
+    },
+  },
   offensive_interference: {
     needsField: false,
     isAb: true,
@@ -199,6 +273,14 @@ export const DROPPED_THIRD = {
 };
 
 export const SITUATION_TERMS: RuleTerm[] = [
+  {
+    id: "ot",
+    title: "その他（打席中の反則アウト）",
+    plain:
+      "ゴロやフライや三振ではなく、打席のあいだの反則で打者がアウトになったときです。ボックスの外に足を着いたまま打った、フェアの打球にバットがもう一度当たった、投げたバットがフェアのボールに当たった、打順違い、の4つは打数に入るアウトで、三振にはしません。2ストライク後のバントファウルだけは三振です。どれもボールはデッドで、走者は進みません。",
+    when: "審判が、打席中の反則で打者をアウトにしたとき。「その他」から、どれかを選びます。",
+    symbol: "その他",
+  },
   {
     id: "pb",
     title: "捕逸（PB）",
@@ -306,7 +388,23 @@ export function benchAdvanceNote(bases: GameState["bases"]): string {
 }
 
 export function isStrikeoutResult(result: PlayResult): boolean {
-  return result === "strikeout" || result === "strikeout_looking" || result === "strikeout_swinging";
+  return (
+    result === "strikeout" ||
+    result === "strikeout_looking" ||
+    result === "strikeout_swinging" ||
+    result === "bunt_strikeout"
+  );
+}
+
+/** その他ボタンの反則アウト。走者は進まない */
+export function isOtherOut(result: PlayResult): boolean {
+  return (
+    result === "out_of_box" ||
+    result === "double_touch" ||
+    result === "thrown_bat" ||
+    result === "bunt_strikeout" ||
+    result === "batting_out_of_order"
+  );
 }
 
 /** 打球種類。ヒットに明示があればそれを使い、アウトは結果から推定する */
@@ -340,7 +438,7 @@ export function playAwardsRbi(result: PlayResult): boolean {
 
 export function playBlockedReason(
   result: PlayResult,
-  state: Pick<GameState, "outs" | "bases">,
+  state: Pick<GameState, "outs" | "bases"> & { strikes?: number },
 ): string | null {
   return PLAY_RULES[result].blocked?.(state) ?? null;
 }

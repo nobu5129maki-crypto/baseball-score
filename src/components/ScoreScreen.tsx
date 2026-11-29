@@ -48,7 +48,7 @@ import { createSaveQueue } from "@/lib/save-queue";
 import { applyGameTimes, normalizeTime } from "@/lib/game-time";
 import { HIT_RESULTS, OUT_RESULTS, PLAY_LABELS, BATTED_BALLS, BATTED_HINTS, BATTED_LABELS, isHitResult, jerseyLabel } from "@/lib/labels";
 import { playerProfileLabel } from "@/lib/player-profile";
-import { DROPPED_THIRD, benchAdvanceNote, deadBallAdvanceNote, hitAdvanceNote, interferenceAdvanceNote } from "@/lib/rules";
+import { DROPPED_THIRD, benchAdvanceNote, deadBallAdvanceNote, hitAdvanceNote, interferenceAdvanceNote, PLAY_RULES } from "@/lib/rules";
 import { runChangeMessage, runChangeRuleLabel } from "@/lib/run-change";
 import { atBatsThisGame, batterAtBatLine, batterLine, careerGames, slashAcrossGames, slashFor } from "@/lib/stats";
 import { opponentBenchPlayers, rememberOpponentBench } from "@/lib/opponent-bench";
@@ -88,7 +88,8 @@ type SheetKind =
   | "offensive_runner"
   | "rundown"
   | "rundown_runner"
-  | "delivery";
+  | "delivery"
+  | "other_out";
 
 function countedPitchName(kind: PitchKind): string {
   if (kind === "ball") return "ボール";
@@ -931,6 +932,16 @@ export function ScoreScreen({ gameId }: { gameId: string }) {
                       setSheet("glossary");
                     }}
                   />
+                  <HelpResultButton
+                    label="その他"
+                    helpLabel="その他の解説"
+                    onClick={() => setSheet("other_out")}
+                    onHelp={() => {
+                      setGlossaryId("ot");
+                      setGlossaryBack(null);
+                      setSheet("glossary");
+                    }}
+                  />
                 </div>
               </>
             )}
@@ -1004,6 +1015,34 @@ export function ScoreScreen({ gameId }: { gameId: string }) {
       ) : null}
       {sheet === "out" ? (
         <ResultSheet title="どんなアウト？" results={outResults} onPick={startResult} onClose={() => setSheet(null)} />
+      ) : null}
+      {sheet === "other_out" ? (
+        <Sheet title="その他のアウト" onClose={() => setSheet(null)}>
+          <p className="text-sm text-[#9aa894] mb-3 leading-relaxed">
+            打席のあいだの反則で、打者がアウトになったときです。走者は進みません。打数には入ります。2ストライク後のバントだけ、三振として数えます。
+          </p>
+          <div className="flex flex-col gap-2">
+            {(
+              ["out_of_box", "double_touch", "thrown_bat", "bunt_strikeout", "batting_out_of_order"] as const
+            ).map((result) => {
+              const blocked = playBlockedReason(result, state);
+              return (
+                <button
+                  key={result}
+                  type="button"
+                  className="tap tap-result tap-out min-h-20"
+                  disabled={Boolean(blocked)}
+                  onClick={() => startResult(result)}
+                >
+                  <span className="block text-xs font-normal opacity-90">
+                    {blocked ?? PLAY_RULES[result].term?.when}
+                  </span>
+                  {PLAY_LABELS[result]}
+                </button>
+              );
+            })}
+          </div>
+        </Sheet>
       ) : null}
       {sheet === "dead_kind" ? (
         <Sheet
