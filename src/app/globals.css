@@ -208,8 +208,8 @@ select {
   }
 
   .print-root section.print-sheet {
-    break-inside: avoid;
-    page-break-inside: avoid;
+    break-inside: auto;
+    page-break-inside: auto;
   }
 
   .stats-table th,
@@ -245,9 +245,21 @@ select {
   }
 
   .print-root section.print-sheet,
-  .print-root section.print-sheet .overflow-x-auto {
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
+  .print-root section.print-sheet .overflow-x-auto,
+  .print-root .stats-table {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .print-root .stats-table thead {
+    display: table-header-group;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .print-root h3 {
+    break-after: avoid;
+    page-break-after: avoid;
   }
 
   .print-root .gap-2,
@@ -308,11 +320,18 @@ select {
 
   .print-legend {
     display: block !important;
-    break-before: avoid;
-    page-break-before: avoid;
+    break-before: auto;
+    page-break-before: auto;
     break-inside: auto;
     page-break-inside: auto;
     margin-top: 1px;
+  }
+
+  .print-root .result-block {
+    padding: 0 !important;
+    margin: 0 0 1px !important;
+    border: none !important;
+    border-radius: 0 !important;
   }
 
   .print-legend h3,

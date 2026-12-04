@@ -400,20 +400,30 @@ function GameLogCard({ log }: { log: GameLog }) {
         href={href}
         className="result-block block rounded-2xl border border-[#2c3c30] p-4 hover:border-[#f5c518]"
       >
-        <p className="text-xs text-[#9aa894]">
+        <p className="hidden print:block text-xs">
           {log.date}
           {meta ? `　${meta}` : ""}
-        </p>
-        <p className="font-bold mt-1">
-          vs {log.opponentName}{" "}
-          <span className="tabular-nums">
-            {log.runsFor} — {log.runsAgainst}
-          </span>
-        </p>
-        <p className={`text-sm font-bold mt-1 ${tone}`}>
+          {"　"}vs {log.opponentName} {log.runsFor} — {log.runsAgainst}
+          {"　"}
           {gameOutcomeLabel(log.outcome)}
           {log.hitsFor ? `　安打${log.hitsFor}` : ""}
         </p>
+        <div className="print:hidden">
+          <p className="text-xs text-[#9aa894]">
+            {log.date}
+            {meta ? `　${meta}` : ""}
+          </p>
+          <p className="font-bold mt-1">
+            vs {log.opponentName}{" "}
+            <span className="tabular-nums">
+              {log.runsFor} — {log.runsAgainst}
+            </span>
+          </p>
+          <p className={`text-sm font-bold mt-1 ${tone}`}>
+            {gameOutcomeLabel(log.outcome)}
+            {log.hitsFor ? `　安打${log.hitsFor}` : ""}
+          </p>
+        </div>
       </Link>
     </li>
   );
