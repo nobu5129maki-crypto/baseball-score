@@ -137,7 +137,7 @@ select {
 @media print {
   @page {
     size: A4 landscape;
-    margin: 6mm;
+    margin: 4mm 5mm;
   }
 
   html,
@@ -207,11 +207,6 @@ select {
     grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
   }
 
-  .print-root .print-pitch-page {
-    break-before: page;
-    page-break-before: always;
-  }
-
   .print-root section.print-sheet {
     break-inside: avoid;
     page-break-inside: avoid;
@@ -219,8 +214,9 @@ select {
 
   .stats-table th,
   .stats-table td {
-    padding: 5px 8px !important;
+    padding: 2px 6px !important;
     font-size: 12pt !important;
+    line-height: 1.05 !important;
     white-space: nowrap !important;
     position: static !important;
   }
@@ -237,7 +233,7 @@ select {
   }
 
   .print-root .flex-col > * + * {
-    margin-top: 4px !important;
+    margin-top: 2px !important;
   }
 
   .print-root section,
@@ -257,7 +253,7 @@ select {
   .print-root .gap-2,
   .print-root .gap-4,
   .print-root .gap-6 {
-    gap: 4px !important;
+    gap: 2px !important;
   }
 
   .print-root .p-4 {
@@ -288,14 +284,16 @@ select {
   }
 
   .print-root h2 {
-    font-size: 16px !important;
-    line-height: 1.2 !important;
+    font-size: 13px !important;
+    line-height: 1.15 !important;
+    margin: 0 !important;
   }
 
   .print-root h3,
   .print-root h4 {
-    font-size: 12px !important;
-    line-height: 1.2 !important;
+    font-size: 11px !important;
+    line-height: 1.15 !important;
+    margin: 0 0 1px !important;
   }
 
   .scorebook-team {
@@ -314,7 +312,7 @@ select {
     page-break-before: avoid;
     break-inside: auto;
     page-break-inside: auto;
-    margin-top: 2px;
+    margin-top: 1px;
   }
 
   .print-legend h3,
