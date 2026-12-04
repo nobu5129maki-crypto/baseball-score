@@ -166,7 +166,7 @@ export default function StatsPage() {
         <section>
           <h3 className="font-bold mb-2">チーム成績</h3>
           <div className="rounded-2xl border border-[#2c3c30] overflow-hidden">
-            <dl className="grid grid-cols-3 text-center text-sm">
+            <dl className="grid grid-cols-3 print:grid-cols-6 text-center text-sm">
               <Stat label="勝敗" value={`${season.wins}勝 ${season.losses}敗 ${season.draws}分`} />
               <Stat label="得点" value={String(season.runsFor)} />
               <Stat label="失点" value={String(season.runsAgainst)} />
@@ -191,7 +191,7 @@ export default function StatsPage() {
 
         <section>
           <h3 className="font-bold mb-2">試合ごとの成績</h3>
-          <p className="text-xs text-[#9aa894] leading-relaxed mb-2">
+          <p className="text-xs text-[#9aa894] leading-relaxed mb-2 print:hidden">
             日付・場所・大会名と、その対戦相手との点数です。上のチーム成績とは別に、1試合ずつ残します。
           </p>
           {gameLogs.length === 0 ? (
@@ -205,8 +205,8 @@ export default function StatsPage() {
           )}
         </section>
 
-        <div className="print-stat-board flex flex-col gap-4">
-        <section>
+        <div className="flex flex-col gap-4">
+        <section className="print-sheet">
           <h3 className="font-bold mb-2">個人成績</h3>
           {rows.length === 0 ? (
             <p className="text-sm text-[#9aa894]">試合を記録すると、選手ごとの成績がここに集まります。</p>
@@ -262,7 +262,8 @@ export default function StatsPage() {
           ) : null}
         </section>
 
-        <section>
+        <div className="print-pitch-page flex flex-col gap-4">
+        <section className="print-sheet">
           <h3 className="font-bold mb-2">投手成績（基本）</h3>
           <p className="text-xs text-[#9aa894] leading-relaxed mb-2 print:hidden">
             勝利はリードを奪ったまま勝ったときの責任投手に付きます。先発は規定回（7回制は4回、9回制は5回）が必要で、足りないときは最長の救援へ（救援がいなければ先発のまま）。見出しの「？」で詳しく見られます。
@@ -299,7 +300,7 @@ export default function StatsPage() {
           ) : null}
         </section>
 
-        <section>
+        <section className="print-sheet">
           <h3 className="font-bold mb-2">投手成績（詳細）</h3>
           {pitchers.length === 0 ? (
             <p className="text-sm text-[#9aa894]">投球内容の割合や被安打は、登板記録から集計されます。</p>
@@ -337,6 +338,7 @@ export default function StatsPage() {
             </p>
           ) : null}
         </section>
+        </div>
         </div>
 
         <div className="flex gap-2 print:hidden">
