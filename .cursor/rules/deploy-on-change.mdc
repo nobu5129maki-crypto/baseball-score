@@ -8,11 +8,14 @@ alwaysApply: true
 コードを修正して検証が通ったら、ユーザーに改めて聞かず次を都度実行する。
 
 1. **コミット**（日本語メッセージ。PowerShell では UTF-8 ファイルに書いて `git commit -F`）
-2. **GitHub へ push**（このリポジトリの作業ブランチ `cursor/xserver-baseball-score-32a1`。`master` へは fast-forward できるときだけ。force push はしない）
-3. **エックスサーバー**
+2. **GitHub へ push**（作業ブランチ。`master` へは fast-forward できるときだけ。force push はしない）
+3. **エックスサーバー**（FTP は使わない。SSH のみ）
    - `STATIC_EXPORT=1` と `NEXT_PUBLIC_BASE_PATH=/baseball-score` を付けて `npx next build`
    - 書き出した `out/` だけを `/home/xs519923/xs519923.xsrv.jp/public_html/baseball-score/` に置く
-   - 公開 URL は http://xs519923.xsrv.jp/baseball-score/
+   - SSH: `sv10853.xserver.jp`、ユーザー `xs519923`、ポート `10022`
+   - 秘密鍵ファイル（中身は出さない・コミットしない）: `/cursor/stores/bc-784d712e-6d0d-43c9-8f71-3eacd78337f4/internal/ninsougaku_xserver_rsa2048`
+   - 上げ方: `tar -C out -cf - . | ssh ... 'tar -C /home/xs519923/xs519923.xsrv.jp/public_html/baseball-score -xf -'`
+   - 公開 URL は https://xs519923.xsrv.jp/baseball-score/
    - 他のフォルダ、公開フォルダの直下、パスワードファイルは変更しない
    - 秘密鍵・パスワード・API キーはリポジトリに置かない
 

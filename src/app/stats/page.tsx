@@ -34,6 +34,7 @@ import {
   type SortDir,
 } from "@/lib/stats";
 import { legendForStatHeaders, type LegendItem } from "@/lib/print-legend";
+import { gameHref } from "@/lib/game-href";
 import { resolveActiveTeam, sortOwnTeams, teamDisplayName } from "@/lib/teams";
 
 const COLUMNS: Array<{
@@ -393,7 +394,7 @@ function LegendRow({ span, items }: { span: number; items: LegendItem[] }) {
 }
 
 function GameLogCard({ log }: { log: GameLog }) {
-  const href = log.outcome === "playing" ? `/games/${log.id}/score` : `/games/${log.id}/summary`;
+  const href = gameHref(log.id, log.outcome === "playing" ? "score" : "summary");
   const meta = [log.tournament, log.venue].filter(Boolean).join("　");
   const tone =
     log.outcome === "win"
