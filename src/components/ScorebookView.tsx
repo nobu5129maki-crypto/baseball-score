@@ -44,13 +44,6 @@ export function ScorebookView({
                 </th>
               ))}
             </tr>
-            {legend.length > 0 ? (
-              <tr className="print-legend-row">
-                <th colSpan={2 + innings} className="text-left font-normal">
-                  <PrintLegend items={legend} />
-                </th>
-              </tr>
-            ) : null}
           </thead>
           <tbody>
             {side.orders.map((row) => (
@@ -80,6 +73,7 @@ export function ScorebookView({
           </tbody>
         </table>
       </div>
+      <PrintLegend items={legend} />
     </section>
   );
 }

@@ -4,9 +4,12 @@ import { needsField } from "./labels";
 import {
   benchAdvanceNote,
   deadBallAdvanceNote,
+  hitAdvanceNote,
   DROPPED_THIRD,
   FIELD_RESULTS,
   PLAY_RULES,
+  isOtherOut,
+  isStrikeoutResult,
   playAwardsRbi,
   playBlockedReason,
   playHitValue,
@@ -50,6 +53,8 @@ describe("PLAY_RULES", () => {
     expect(DROPPED_THIRD.allowed(manOnFirst)).toBe(false);
     expect(DROPPED_THIRD.allowed(twoOutFirst)).toBe(true);
     expect(glossaryById("ks")?.plain).toContain("1塁に走者がいないとき");
+    expect(glossaryById("er")?.plain).toContain("エラーで出た走者");
+    expect(glossaryById("er")?.title).toContain("自責点");
     expect(DROPPED_THIRD.blockedHint).toContain("振り逃げはできません");
   });
 
@@ -67,6 +72,25 @@ describe("PLAY_RULES", () => {
     expect(playIsAtBat("strikeout_looking")).toBe(true);
     expect(playIsAtBat("strikeout_swinging")).toBe(true);
     expect(playIsAtBat("single")).toBe(true);
+    expect(playIsAtBat("preceding_out")).toBe(false);
+    expect(playHitValue("preceding_out")).toBe(0);
+    expect(playAwardsRbi("preceding_out")).toBe(false);
+    expect(isOtherOut("out_of_box")).toBe(true);
+    expect(isStrikeoutResult("bunt_strikeout")).toBe(true);
+    expect(isStrikeoutResult("out_of_box")).toBe(false);
+    expect(playIsAtBat("out_of_box")).toBe(true);
+    expect(playHitValue("out_of_box")).toBe(0);
+    expect(playAwardsRbi("thrown_bat")).toBe(false);
+    const emptyCount = { outs: 0, bases: [null, null, null] as GameState["bases"] };
+    expect(playBlockedReason("bunt_strikeout", { ...emptyCount, strikes: 1 })).toMatch(/2ストライク/);
+    expect(playBlockedReason("bunt_strikeout", { ...emptyCount, strikes: 2 })).toBeNull();
+    expect(glossaryById("bx")?.plain).toContain("走者は進みません");
+    expect(glossaryById("bf")?.plain).toContain("三振");
+    expect(glossaryById("rd")?.plain).toContain("安打は残ります");
+    expect(glossaryById("rd")?.plain).toContain("野選");
+    expect(glossaryById("rd")?.plain).toContain("次の回の先頭");
+    expect(hitAdvanceNote("single")).toContain("安打は残ります");
+    expect(hitAdvanceNote("fielders_choice")).toContain("安打にはしません");
     expect(playHitValue("homerun")).toBe(4);
     expect(playHitValue("runner_hit")).toBe(1);
     expect(playAwardsRbi("gidp")).toBe(false);
@@ -106,7 +130,7 @@ describe("PLAY_RULES", () => {
   });
 
   it("採点ルールの用語はこれのこと？に載る", () => {
-    for (const id of ["fc", "sh", "sf", "ks", "kl", "ksw", "rh", "ci", "oi", "bk", "dead", "rbi", "slg", "ops", "ab"]) {
+    for (const id of ["fc", "sh", "sf", "ks", "kl", "ksw", "rh", "ci", "oi", "bk", "dead", "rbi", "slg", "ops", "ab", "er", "rd", "ot", "bx", "bf"]) {
       expect(GLOSSARY.some((term) => term.id === id)).toBe(true);
     }
   });

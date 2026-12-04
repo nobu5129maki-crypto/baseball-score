@@ -23,6 +23,7 @@
 # misc
 .DS_Store
 *.pem
+xs519923.key
 
 # debug
 npm-debug.log*

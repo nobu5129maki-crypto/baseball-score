@@ -22,6 +22,7 @@ export function InningScoreTable({
   const headers = Array.from({ length: cols }, (_, i) => String(i + 1));
 
   return (
+    <>
     <div className="overflow-x-auto">
       <table className="w-full text-center text-sm border-collapse">
         <thead>
@@ -36,13 +37,6 @@ export function InningScoreTable({
             <th className="p-1">H</th>
             <th className="p-1">E</th>
           </tr>
-          {legend.length > 0 ? (
-            <tr className="print-legend-row">
-              <th colSpan={headers.length + 4} className="text-left font-normal">
-                <PrintLegend items={legend} />
-              </th>
-            </tr>
-          ) : null}
         </thead>
         <tbody>
           <ScoreRow
@@ -64,6 +58,8 @@ export function InningScoreTable({
         </tbody>
       </table>
     </div>
+    <PrintLegend items={legend} />
+    </>
   );
 }
 

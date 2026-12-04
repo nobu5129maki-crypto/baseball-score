@@ -33,7 +33,8 @@ import {
   type SlashSortKey,
   type SortDir,
 } from "@/lib/stats";
-import { legendForStatHeaders, type LegendItem } from "@/lib/print-legend";
+import { legendForStatHeaders } from "@/lib/print-legend";
+import { gameHref } from "@/lib/game-href";
 import { resolveActiveTeam, sortOwnTeams, teamDisplayName } from "@/lib/teams";
 
 const COLUMNS: Array<{
@@ -67,7 +68,7 @@ const PITCH_COLS_A: PitchCol[] = [
   { key: "ip", label: "回数", help: "ip" },
   { key: "bb", label: "四球" },
   { key: "so", label: "三振" },
-  { key: "er", label: "自責" },
+  { key: "er", label: "自責", help: "er" },
   { key: "era", label: "防御率", help: "era" },
 ];
 
@@ -242,10 +243,6 @@ export default function StatsPage() {
                       </th>
                     ))}
                   </tr>
-                  <LegendRow
-                    span={COLUMNS.length}
-                    items={legendForStatHeaders(COLUMNS.map((col) => col.label))}
-                  />
                 </thead>
                 <tbody>
                   {sorted.map((p) => (
@@ -256,6 +253,9 @@ export default function StatsPage() {
               </table>
             </div>
           )}
+          {rows.length > 0 ? (
+            <PrintLegend items={legendForStatHeaders(COLUMNS.map((col) => col.label))} />
+          ) : null}
           {rows.length > 0 ? (
             <p className="text-xs text-[#9aa894] mt-2 print:hidden">見出しをタップすると並べ替えます。</p>
           ) : null}
@@ -284,10 +284,6 @@ export default function StatsPage() {
                       />
                     ))}
                   </tr>
-                  <LegendRow
-                    span={PITCH_COLS_A.length}
-                    items={legendForStatHeaders(PITCH_COLS_A.map((col) => col.label))}
-                  />
                 </thead>
                 <tbody>
                   {sortedPitchA.map((p) => (
@@ -297,6 +293,9 @@ export default function StatsPage() {
               </table>
             </div>
           )}
+          {pitchers.length > 0 ? (
+            <PrintLegend items={legendForStatHeaders(PITCH_COLS_A.map((col) => col.label))} />
+          ) : null}
         </section>
 
         <section>
@@ -319,10 +318,6 @@ export default function StatsPage() {
                       />
                     ))}
                   </tr>
-                  <LegendRow
-                    span={PITCH_COLS_B.length}
-                    items={legendForStatHeaders(PITCH_COLS_B.map((col) => col.label))}
-                  />
                 </thead>
                 <tbody>
                   {sortedPitchB.map((p) => (
@@ -332,6 +327,9 @@ export default function StatsPage() {
               </table>
             </div>
           )}
+          {pitchers.length > 0 ? (
+            <PrintLegend items={legendForStatHeaders(PITCH_COLS_B.map((col) => col.label))} />
+          ) : null}
           {pitchers.length > 0 ? (
             <p className="text-xs text-[#9aa894] mt-2 print:hidden">
               見出しをタップすると並べ替えます。奪空振り率は「ストライク」で記録した球の割合で、ファウルや打球は含みません。
@@ -381,14 +379,39 @@ function Stat({ label, value, onHelp }: { label: string; value: string; onHelp?:
   );
 }
 
-function LegendRow({ span, items }: { span: number; items: LegendItem[] }) {
-  if (items.length === 0) return null;
+function GameLogCard({ log }: { log: GameLog }) {
+  const href = gameHref(log.id, log.outcome === "playing" ? "score" : "summary");
+  const meta = [log.tournament, log.venue].filter(Boolean).join("　");
+  const tone =
+    log.outcome === "win"
+      ? "text-[#3ddc84]"
+      : log.outcome === "loss"
+        ? "text-[#ff5a5a]"
+        : log.outcome === "draw"
+          ? "text-[#f5c518]"
+          : "text-[#9aa894]";
   return (
-    <tr className="print-legend-row">
-      <th colSpan={span} className="text-left font-normal">
-        <PrintLegend items={items} />
-      </th>
-    </tr>
+    <li>
+      <Link
+        href={href}
+        className="result-block block rounded-2xl border border-[#2c3c30] p-4 hover:border-[#f5c518]"
+      >
+        <p className="text-xs text-[#9aa894]">
+          {log.date}
+          {meta ? `　${meta}` : ""}
+        </p>
+        <p className="font-bold mt-1">
+          vs {log.opponentName}{" "}
+          <span className="tabular-nums">
+            {log.runsFor} — {log.runsAgainst}
+          </span>
+        </p>
+        <p className={`text-sm font-bold mt-1 ${tone}`}>
+          {gameOutcomeLabel(log.outcome)}
+          {log.hitsFor ? `　安打${log.hitsFor}` : ""}
+        </p>
+      </Link>
+    </li>
   );
 }
 

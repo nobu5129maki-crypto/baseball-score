@@ -23,6 +23,12 @@ export const PLAY_LABELS: Record<PlayResult, string> = {
   runner_hit: "走者当たり",
   catcher_interference: "打撃妨害",
   offensive_interference: "守備妨害",
+  preceding_out: "一塁前に3アウト",
+  out_of_box: "ボックスから足が出た",
+  double_touch: "バットがもう一度当たった",
+  thrown_bat: "投げたバットが当たった",
+  bunt_strikeout: "2ストライク後のバント",
+  batting_out_of_order: "打順違い",
 };
 
 export const PLAY_SHORT: Record<PlayResult, string> = {
@@ -47,6 +53,12 @@ export const PLAY_SHORT: Record<PlayResult, string> = {
   runner_hit: "走当",
   catcher_interference: "打妨",
   offensive_interference: "守妨",
+  preceding_out: "挟",
+  out_of_box: "ボ外",
+  double_touch: "二打",
+  thrown_bat: "投バ",
+  bunt_strikeout: "バ三",
+  batting_out_of_order: "順違",
 };
 
 export const HIT_RESULTS: PlayResult[] = ["single", "double", "triple", "homerun"];
