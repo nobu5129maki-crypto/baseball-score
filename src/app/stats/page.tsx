@@ -22,10 +22,13 @@ import {
   formatObp,
   formatOps,
   formatSlg,
+  gameOutcomeLabel,
+  myTeamGameLogs,
   myTeamSeason,
   myTeamSlashes,
   plateAppearances,
   sumSlashes,
+  type GameLog,
   type PlayerSlash,
   type SlashSortKey,
   type SortDir,
@@ -94,6 +97,7 @@ export default function StatsPage() {
   const rows = myTeamSlashes(mine);
   const season = myTeamSeason(mine);
   const total = sumSlashes(rows);
+  const gameLogs = myTeamGameLogs(mine);
   const teamName = teamDisplayName(team);
   const pitchers = myTeamPitcherStats(mine);
   const [help, setHelp] = useState<string | null>(null);
@@ -182,6 +186,22 @@ export default function StatsPage() {
           {rows.length === 0 ? (
             <PrintLegend items={legendForStatHeaders(["打点", "打率", "出塁率", "長打率", "OPS"])} />
           ) : null}
+        </section>
+
+        <section>
+          <h3 className="font-bold mb-2">試合ごとの成績</h3>
+          <p className="text-xs text-[#9aa894] leading-relaxed mb-2">
+            日付・場所・大会名と、その対戦相手との点数です。上のチーム成績とは別に、1試合ずつ残します。
+          </p>
+          {gameLogs.length === 0 ? (
+            <p className="text-sm text-[#9aa894]">試合を記録すると、対戦カードがここに並びます。</p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {gameLogs.map((g) => (
+                <GameLogCard key={g.id} log={g} />
+              ))}
+            </ul>
+          )}
         </section>
 
         <section>
@@ -369,6 +389,42 @@ function LegendRow({ span, items }: { span: number; items: LegendItem[] }) {
         <PrintLegend items={items} />
       </th>
     </tr>
+  );
+}
+
+function GameLogCard({ log }: { log: GameLog }) {
+  const href = log.outcome === "playing" ? `/games/${log.id}/score` : `/games/${log.id}/summary`;
+  const meta = [log.tournament, log.venue].filter(Boolean).join("　");
+  const tone =
+    log.outcome === "win"
+      ? "text-[#3ddc84]"
+      : log.outcome === "loss"
+        ? "text-[#ff5a5a]"
+        : log.outcome === "draw"
+          ? "text-[#f5c518]"
+          : "text-[#9aa894]";
+  return (
+    <li>
+      <Link
+        href={href}
+        className="result-block block rounded-2xl border border-[#2c3c30] p-4 hover:border-[#f5c518]"
+      >
+        <p className="text-xs text-[#9aa894]">
+          {log.date}
+          {meta ? `　${meta}` : ""}
+        </p>
+        <p className="font-bold mt-1">
+          vs {log.opponentName}{" "}
+          <span className="tabular-nums">
+            {log.runsFor} — {log.runsAgainst}
+          </span>
+        </p>
+        <p className={`text-sm font-bold mt-1 ${tone}`}>
+          {gameOutcomeLabel(log.outcome)}
+          {log.hitsFor ? `　安打${log.hitsFor}` : ""}
+        </p>
+      </Link>
+    </li>
   );
 }
 

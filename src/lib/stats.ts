@@ -454,3 +454,51 @@ export function myTeamSeason(games: Game[]): TeamSeason {
     batting,
   };
 }
+
+export type GameOutcome = "win" | "loss" | "draw" | "playing";
+
+export type GameLog = {
+  id: string;
+  date: string;
+  venue: string;
+  tournament: string;
+  opponentName: string;
+  runsFor: number;
+  runsAgainst: number;
+  hitsFor: number;
+  outcome: GameOutcome;
+};
+
+export function gameOutcomeLabel(outcome: GameOutcome): string {
+  if (outcome === "win") return "勝ち";
+  if (outcome === "loss") return "負け";
+  if (outcome === "draw") return "引き分け";
+  return "進行中";
+}
+
+export function myTeamGameLogs(games: Game[]): GameLog[] {
+  return games
+    .filter((game) => game.status === "ended" || game.status === "in_progress")
+    .slice()
+    .sort((a, b) => b.date.localeCompare(a.date, "ja") || b.updatedAt - a.updatedAt)
+    .map((game) => {
+      const state = reduceGame(game);
+      const runsFor = totalRuns(state.scores[game.mySide]);
+      const runsAgainst = totalRuns(state.scores[otherSide(game.mySide)]);
+      let outcome: GameOutcome = "playing";
+      if (game.status === "ended") {
+        outcome = runsFor > runsAgainst ? "win" : runsFor < runsAgainst ? "loss" : "draw";
+      }
+      return {
+        id: game.id,
+        date: game.date,
+        venue: game.venue?.trim() ?? "",
+        tournament: game.tournament?.trim() ?? "",
+        opponentName: game.opponentName,
+        runsFor,
+        runsAgainst,
+        hitsFor: state.hits[game.mySide],
+        outcome,
+      };
+    });
+}
