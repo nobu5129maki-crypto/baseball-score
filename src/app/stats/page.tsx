@@ -205,6 +205,7 @@ export default function StatsPage() {
           )}
         </section>
 
+        <div className="print-stat-board flex flex-col gap-4">
         <section>
           <h3 className="font-bold mb-2">個人成績</h3>
           {rows.length === 0 ? (
@@ -336,6 +337,7 @@ export default function StatsPage() {
             </p>
           ) : null}
         </section>
+        </div>
 
         <div className="flex gap-2 print:hidden">
           <button type="button" className="tap tap-accent flex-1" onClick={() => window.print()}>

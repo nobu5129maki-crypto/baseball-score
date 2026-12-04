@@ -199,6 +199,59 @@ select {
     display: block !important;
   }
 
+  .print-root .print-stat-board {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    column-gap: 8px;
+    row-gap: 4px;
+    align-items: start;
+  }
+
+  .print-stat-board > section:first-child {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .print-stat-board > section:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .print-stat-board > section:nth-child(3) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .print-stat-board > section {
+    min-width: 0;
+  }
+
+  .print-stat-board .stats-table {
+    width: 100%;
+    table-layout: fixed;
+    font-size: 8px;
+  }
+
+  .print-stat-board .stats-table th,
+  .print-stat-board .stats-table td {
+    white-space: nowrap !important;
+    position: static !important;
+  }
+
+  .print-stat-board .print-legend,
+  .print-stat-board .print-legend h3,
+  .print-stat-board .print-legend p {
+    display: block !important;
+    white-space: normal !important;
+    max-width: 100%;
+  }
+
+  .print-stat-board .stats-table th:first-child,
+  .print-stat-board .stats-table td:first-child {
+    width: 16%;
+    white-space: nowrap !important;
+  }
+
   .print-root .flex-col > * + * {
     margin-top: 4px !important;
   }
