@@ -33,7 +33,7 @@ import {
   type SlashSortKey,
   type SortDir,
 } from "@/lib/stats";
-import { legendForStatHeaders, type LegendItem } from "@/lib/print-legend";
+import { legendForStatHeaders } from "@/lib/print-legend";
 import { gameHref } from "@/lib/game-href";
 import { resolveActiveTeam, sortOwnTeams, teamDisplayName } from "@/lib/teams";
 
@@ -243,10 +243,6 @@ export default function StatsPage() {
                       </th>
                     ))}
                   </tr>
-                  <LegendRow
-                    span={COLUMNS.length}
-                    items={legendForStatHeaders(COLUMNS.map((col) => col.label))}
-                  />
                 </thead>
                 <tbody>
                   {sorted.map((p) => (
@@ -257,6 +253,9 @@ export default function StatsPage() {
               </table>
             </div>
           )}
+          {rows.length > 0 ? (
+            <PrintLegend items={legendForStatHeaders(COLUMNS.map((col) => col.label))} />
+          ) : null}
           {rows.length > 0 ? (
             <p className="text-xs text-[#9aa894] mt-2 print:hidden">見出しをタップすると並べ替えます。</p>
           ) : null}
@@ -285,10 +284,6 @@ export default function StatsPage() {
                       />
                     ))}
                   </tr>
-                  <LegendRow
-                    span={PITCH_COLS_A.length}
-                    items={legendForStatHeaders(PITCH_COLS_A.map((col) => col.label))}
-                  />
                 </thead>
                 <tbody>
                   {sortedPitchA.map((p) => (
@@ -298,6 +293,9 @@ export default function StatsPage() {
               </table>
             </div>
           )}
+          {pitchers.length > 0 ? (
+            <PrintLegend items={legendForStatHeaders(PITCH_COLS_A.map((col) => col.label))} />
+          ) : null}
         </section>
 
         <section>
@@ -320,10 +318,6 @@ export default function StatsPage() {
                       />
                     ))}
                   </tr>
-                  <LegendRow
-                    span={PITCH_COLS_B.length}
-                    items={legendForStatHeaders(PITCH_COLS_B.map((col) => col.label))}
-                  />
                 </thead>
                 <tbody>
                   {sortedPitchB.map((p) => (
@@ -333,6 +327,9 @@ export default function StatsPage() {
               </table>
             </div>
           )}
+          {pitchers.length > 0 ? (
+            <PrintLegend items={legendForStatHeaders(PITCH_COLS_B.map((col) => col.label))} />
+          ) : null}
           {pitchers.length > 0 ? (
             <p className="text-xs text-[#9aa894] mt-2 print:hidden">
               見出しをタップすると並べ替えます。奪空振り率は「ストライク」で記録した球の割合で、ファウルや打球は含みません。
@@ -379,17 +376,6 @@ function Stat({ label, value, onHelp }: { label: string; value: string; onHelp?:
       </dt>
       <dd className="font-bold mt-1 break-words">{value}</dd>
     </div>
-  );
-}
-
-function LegendRow({ span, items }: { span: number; items: LegendItem[] }) {
-  if (items.length === 0) return null;
-  return (
-    <tr className="print-legend-row">
-      <th colSpan={span} className="text-left font-normal">
-        <PrintLegend items={items} />
-      </th>
-    </tr>
   );
 }
 

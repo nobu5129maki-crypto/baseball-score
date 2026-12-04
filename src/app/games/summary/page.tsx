@@ -303,13 +303,6 @@ function PitcherTeam({
                 <th className="font-medium pb-1">回数</th>
                 <th className="font-medium pb-1">投球</th>
               </tr>
-              {pitchers.some((pitcher) => pitcher.saves > 0) ? (
-                <tr className="print-legend-row">
-                  <th colSpan={5} className="text-left font-normal">
-                    <PrintLegend items={legendForMarks([], { save: true })} />
-                  </th>
-                </tr>
-              ) : null}
             </thead>
             <tbody>
               {pitchers.map((p) => {
@@ -330,6 +323,9 @@ function PitcherTeam({
               })}
             </tbody>
           </table>
+          {pitchers.some((pitcher) => pitcher.saves > 0) ? (
+            <PrintLegend items={legendForMarks([], { save: true })} />
+          ) : null}
         </>
       )}
     </div>

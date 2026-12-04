@@ -137,7 +137,7 @@ select {
 @media print {
   @page {
     size: A4 landscape;
-    margin: 8mm;
+    margin: 6mm;
   }
 
   html,
@@ -174,28 +174,91 @@ select {
     display: none !important;
   }
 
-  .stats-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 11px;
-  }
-
+  .stats-table,
   .scorebook-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 11px;
+    font-size: 9px;
   }
 
   .scorebook-table th,
   .scorebook-table td,
+  .stats-table th,
+  .stats-table td,
   table th,
   table td {
     border: 1px solid #111 !important;
-    padding: 3px 4px;
+    padding: 1px 3px !important;
+  }
+
+  .print-root {
+    min-height: 0 !important;
+  }
+
+  .print-root .flex-col {
+    display: block !important;
+  }
+
+  .print-root .flex-col > * + * {
+    margin-top: 4px !important;
+  }
+
+  .print-root section,
+  .print-root .overflow-x-auto,
+  .print-root .overflow-hidden {
+    overflow: visible !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .print-root .gap-2,
+  .print-root .gap-4,
+  .print-root .gap-6 {
+    gap: 4px !important;
+  }
+
+  .print-root .p-4 {
+    padding: 3px 6px !important;
+  }
+
+  .print-root .px-2 {
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+
+  .print-root .py-2,
+  .print-root .py-3 {
+    padding-top: 1px !important;
+    padding-bottom: 1px !important;
+  }
+
+  .print-root .mt-1,
+  .print-root .mt-2,
+  .print-root .mt-3 {
+    margin-top: 1px !important;
+  }
+
+  .print-root .mb-1,
+  .print-root .mb-2,
+  .print-root .mb-3 {
+    margin-bottom: 2px !important;
+  }
+
+  .print-root h2 {
+    font-size: 16px !important;
+    line-height: 1.2 !important;
+  }
+
+  .print-root h3,
+  .print-root h4 {
+    font-size: 12px !important;
+    line-height: 1.2 !important;
   }
 
   .scorebook-team {
-    margin-bottom: 12px;
+    margin-bottom: 4px;
+    break-inside: auto;
+    page-break-inside: auto;
   }
 
   .print-legend-row {
@@ -206,18 +269,47 @@ select {
     display: block !important;
     break-before: avoid;
     page-break-before: avoid;
-    break-inside: avoid;
-    margin-top: 4px;
+    break-inside: auto;
+    page-break-inside: auto;
+    margin-top: 2px;
+  }
+
+  .print-legend h3,
+  .print-legend p {
+    display: inline;
+    line-height: 1.25;
+  }
+
+  .print-legend h3 {
+    margin-right: 0.4em;
   }
 
   .print-legend-row .print-legend {
     margin-top: 0;
-    padding: 4px 0 6px;
+    padding: 1px 0 2px;
   }
 
   .result-block {
+    break-inside: auto;
+    page-break-inside: auto;
+    margin-bottom: 4px;
+  }
+
+  .print-root table {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  .print-root tr,
+  .print-root li {
     break-inside: avoid;
-    margin-bottom: 10px;
+    page-break-inside: avoid;
+  }
+
+  .print-root li {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    line-height: 1.2 !important;
   }
 
   .scorebook-order {
@@ -235,8 +327,9 @@ select {
   }
 
   .scorebook-cell {
-    min-width: 4em;
-    height: 2.6em;
+    min-width: 3.2em;
+    height: auto;
+    min-height: 0;
     white-space: nowrap;
   }
 }
