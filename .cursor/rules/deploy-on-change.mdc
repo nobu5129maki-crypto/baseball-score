@@ -10,13 +10,16 @@ alwaysApply: true
 1. **コミット**（日本語メッセージ。PowerShell では UTF-8 ファイルに書いて `git commit -F`）
 2. **GitHub へ push**（作業ブランチ。`master` へは fast-forward できるときだけ。force push はしない）
 3. **エックスサーバー**（FTP は使わない。SSH のみ）
-   - `STATIC_EXPORT=1` と `NEXT_PUBLIC_BASE_PATH=/baseball-score` を付けて `npx next build`
-   - 書き出した `out/` だけを `/home/xs519923/xs519923.xsrv.jp/public_html/baseball-score/` に置く
-   - SSH: `sv10853.xserver.jp`、ユーザー `xs519923`、ポート `10022`
-   - 秘密鍵ファイル（中身は出さない・コミットしない）: `/cursor/stores/bc-784d712e-6d0d-43c9-8f71-3eacd78337f4/internal/ninsougaku_xserver_rsa2048`
-   - 上げ方: `tar -C out -cf - . | ssh ... 'tar -C /home/xs519923/xs519923.xsrv.jp/public_html/baseball-score -xf -'`
+   - コマンドは `bash scripts/upload-xserver.sh`
+   - このスクリプトが `out/` を作り、`/home/xs519923/xs519923.xsrv.jp/public_html/baseball-score/` だけを更新する
+   - 秘密鍵は次の順で探す。見つかったファイルの中身は表示しない。リポジトリに置かない
+     1. `/cursor/stores/user/xserver/ninsougaku_xserver_rsa2048`
+     2. `/cursor/stores/self/internal/ninsougaku_xserver_rsa2048`
+     3. `~/.ssh/ninsougaku_xserver_rsa2048`（Windows では `%USERPROFILE%\.ssh\ninsougaku_xserver_rsa2048`）
+   - 接続先は `xs519923@sv10853.xserver.jp` のポート `10022`。ホスト鍵は `scripts/xserver-known_hosts` で確認する
    - 公開 URL は https://xs519923.xsrv.jp/baseball-score/
    - 他のフォルダ、公開フォルダの直下、パスワードファイルは変更しない
-   - 秘密鍵・パスワード・API キーはリポジトリに置かない
+   - `master` にはエックスサーバー向けの書き出しが無い。その作業ツリーからこのスクリプトを実行しない
+   - Vercel の本番（`vercel --prod`）には上げない。`basePath` が付いた書き出しで本番サイトのルートが壊れる
 
 デプロイ完了時は公開 URL を返す。
