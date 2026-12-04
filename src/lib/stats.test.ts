@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { commitEnd, commitPinchHitter, commitPlay, commitPitch, commitSteal, commitSub } from "./engine";
-import { atBatsThisGame, batterAtBatLine, batterLine, careerGames, compareSlashes, formatObp, formatOps, formatSlg, myTeamPitchers, myTeamSeason, myTeamSlashes, plateAppearances, slashAcrossGames, slashFor, sumSlashes, teamPitchers } from "./stats";
+import { atBatsThisGame, batterAtBatLine, batterLine, careerGames, compareSlashes, formatObp, formatOps, formatSlg, gameOutcomeLabel, myTeamGameLogs, myTeamPitchers, myTeamSeason, myTeamSlashes, plateAppearances, slashAcrossGames, slashFor, sumSlashes, teamPitchers } from "./stats";
 import type { Game, LineupSlot, Position } from "./types";
 
 function slot(order: number, prefix: string, position: Position): LineupSlot {
@@ -264,5 +264,43 @@ describe("myTeamSeason", () => {
     expect(season).toMatchObject({ played: 2, wins: 1, losses: 1, draws: 0 });
     expect(season.batting.h).toBe(1);
     expect(sumSlashes(myTeamSlashes([win, lose])).h).toBe(1);
+  });
+});
+
+describe("myTeamGameLogs", () => {
+  it("日付・場所・大会名・対戦相手と勝敗を出す", () => {
+    let game = commitPlay(
+      {
+        ...makeGame(),
+        id: "g-meet",
+        mySide: "first",
+        tournament: "市民大会",
+        venue: "中央球場",
+        opponentName: "太陽",
+      },
+      "homerun",
+    );
+    game = commitEnd(game);
+    const logs = myTeamGameLogs([game]);
+    expect(logs).toHaveLength(1);
+    expect(logs[0]).toMatchObject({
+      date: "2026-08-13",
+      tournament: "市民大会",
+      venue: "中央球場",
+      opponentName: "太陽",
+      outcome: "win",
+      runsFor: 1,
+      runsAgainst: 0,
+    });
+    expect(gameOutcomeLabel(logs[0].outcome)).toBe("勝ち");
+  });
+
+  it("新しい日付を上に並べ、進行中は進行中と書く", () => {
+    const older = commitEnd({ ...makeGame(), id: "old", date: "2026-08-01", status: "ended" as const });
+    const live = { ...makeGame(), id: "live", date: "2026-08-20", status: "in_progress" as const };
+    const logs = myTeamGameLogs([older, live]);
+    expect(logs.map((g) => g.id)).toEqual(["live", "old"]);
+    expect(logs[0].outcome).toBe("playing");
+    expect(gameOutcomeLabel("playing")).toBe("進行中");
   });
 });
